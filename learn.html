@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Learn | CyberShield</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,sans-serif;
+}
+
+body{
+background: linear-gradient(270deg,#02040a,#071a2f,#02040a);
+background-size:600% 600%;
+animation:bg 12s ease infinite;
+color:white;
+padding-top: 80px; /* To offset the fixed nav */
+}
+
+@keyframes bg{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+@keyframes slideUp{
+0%{opacity:0;transform:translateY(40px);}
+100%{opacity:1;transform:translateY(0);}
+}
+@keyframes slideUpText { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
+h1, h2, h3, p, li, .quiz-question, .quiz-option, .scenario-title, .scenario-desc, .b-title, .level-title, .progress { opacity: 0; animation: slideUpText 0.8s ease-out forwards; }
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 40px;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(8px);
+position:fixed;
+width:100%;
+top:0;
+z-index:100;
+}
+
+nav .logo{
+font-family:Orbitron;
+color:#00f7ff;
+font-size: 2em;
+font-weight: bold;
+text-decoration: none;
+margin-left: 0;
+}
+
+.nav-links { display: flex; flex: 1; justify-content: center; align-items: center; margin-left: 40px; flex-wrap: wrap; gap: 10px; }
+.nav-links a { color:white; padding:8px 16px; border-radius:20px; background:rgba(0, 247, 255, 0.1); border:1px solid rgba(0, 247, 255, 0.3); text-decoration:none; font-weight:600; transition:all 0.3s ease; text-align: center; font-size: 0.95rem; }
+.nav-links a:hover { color:#00f7ff; background:rgba(0, 247, 255, 0.3); border-color:#00f7ff; transform:translateY(-2px); box-shadow:0 4px 15px rgba(0, 247, 255, 0.3); }
+.nav-links a.active { background:rgba(0, 247, 255, 0.4); border-color:#00f7ff; box-shadow:0 0 10px rgba(0, 247, 255, 0.5); color:#fff; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+.nav-arrow { color: rgba(0, 247, 255, 0.5); font-size: 1.2rem; animation: pulseArrow 2s infinite; }
+@keyframes pulseArrow { 0%, 100% { transform: translateX(0); opacity: 0.5; } 50% { transform: translateX(3px); opacity: 1; } }
+
+.section{
+padding:40px;
+max-width:1200px;
+margin: 0 auto;
+}
+
+.section h2{
+font-size:3rem;
+margin-bottom:20px;
+text-align:center;
+font-family:Orbitron;
+color:#00f7ff;
+text-transform:uppercase;
+letter-spacing:2px;
+text-shadow:0 0 15px rgba(0, 247, 255, 0.4);
+}
+.instruction-text{text-align:center;opacity:0.9;margin-bottom:40px;font-size:1.2rem;line-height:1.6;animation:slideUpText 0.8s ease-out forwards;}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:30px;
+}
+
+.card{
+background:rgba(13, 24, 41, 0.7);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+padding:30px;
+border-radius:20px;
+transition:0.3s;
+border: 1px solid rgba(0, 247, 255, 0.2);
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+cursor:pointer;
+opacity:0;
+animation:slideUp 0.8s ease-out forwards;
+}
+
+.card:nth-child(1){animation-delay:0.1s;}
+.card:nth-child(2){animation-delay:0.3s;}
+.card:nth-child(3){animation-delay:0.5s;}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 20px #00f7ff;
+border-color: #00f7ff;
+}
+
+.card h3{
+font-size:1.6rem;
+margin-bottom:15px;
+font-family:Orbitron;
+color:#00f7ff;
+text-transform:uppercase;
+letter-spacing:1px;
+}
+
+.locked-card {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed !important;
+  filter: grayscale(100%);
+  position: relative;
+}
+.locked-card::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px; height: 70px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 110'%3E%3Cpath d='M17 45 V25 A23 23 0 0 1 63 25 V45' fill='none' stroke='%2300f7ff' stroke-width='8'/%3E%3Crect x='0' y='45' width='80' height='60' rx='10' fill='%2300f7ff'/%3E%3Ccircle cx='40' cy='65' r='7' fill='%2302040a'/%3E%3Crect x='37' y='65' width='6' height='14' fill='%2302040a'/%3E%3C/svg%3E");
+  background-size: contain; background-repeat: no-repeat;
+  z-index: 2;
+  animation: cardLockPulse 1.5s infinite alternate;
+}
+@keyframes cardLockPulse {
+  0% { filter: drop-shadow(0 0 5px #00f7ff) drop-shadow(0 0 10px rgba(0, 247, 255, 0.5)); transform: translate(-50%, -50%) scale(1); }
+  100% { filter: drop-shadow(0 0 15px #00f7ff) drop-shadow(0 0 30px rgba(0, 247, 255, 0.9)); transform: translate(-50%, -50%) scale(1.1); }
+}
+
+.card p{
+font-size:1.1rem;
+line-height:1.6;
+opacity:0.8;
+}
+
+.cta{
+margin-top:30px;
+padding:14px 28px;
+background:#00f7ff;
+color:black;
+border-radius:30px;
+text-decoration:none;
+font-weight:bold;
+text-transform:uppercase;
+letter-spacing:1px;
+box-shadow:0 4px 15px rgba(0, 247, 255, 0.3);
+transition:all 0.3s ease;
+display: inline-block;
+}
+
+.cta:hover{
+transform:translateY(-3px) scale(1.05);
+box-shadow:0 10px 20px rgba(0, 247, 255, 0.4);
+}
+
+footer{text-align:center;padding:20px;margin-top:40px;border-top:1px solid rgba(0, 247, 255, 0.2);opacity:0.8;font-size:0.9rem;}
+footer a{color:#00f7ff;text-decoration:none;font-weight:600;}
+footer a:hover{text-decoration:underline;}
+
+/* Lock Animation */
+#unlock-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(2, 4, 10, 0.9); backdrop-filter: blur(10px);
+  z-index: 99999; display: flex; justify-content: center; align-items: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+}
+#unlock-overlay.active { opacity: 1; pointer-events: all; }
+
+.lock-icon {
+  position: relative; width: 80px; height: 110px; display: flex; flex-direction: column; align-items: center;
+  transform: scale(0.8) translateZ(0); transition: transform 0.15s;
+  will-change: transform, opacity;
+}
+#unlock-overlay.active .lock-icon {
+  animation: zoomInUnlock 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: 0.15s;
+}
+
+.shackle {
+  width: 46px; height: 40px;
+  border: 8px solid rgba(255,255,255,0.2); border-bottom: none;
+  border-top-left-radius: 25px; border-top-right-radius: 25px;
+  position: relative; top: 8px; z-index: 1;
+  transform-origin: right bottom;
+  transition: all 0.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  will-change: transform;
+}
+#unlock-overlay.active .shackle {
+  transform: translateY(-15px) rotate(-20deg) translateZ(0);
+  border-color: #00f7ff;
+  filter: drop-shadow(0 0 10px #00f7ff);
+}
+
+.lock-body {
+  width: 80px; height: 60px;
+  background: rgba(255,255,255,0.1); border-radius: 10px;
+  position: relative; z-index: 2;
+  display: flex; justify-content: center; align-items: center;
+  transition: all 0.2s ease;
+  border: 2px solid rgba(255,255,255,0.2);
+  will-change: background, border-color, box-shadow;
+}
+#unlock-overlay.active .lock-body {
+  background: #00f7ff;
+  border-color: #00f7ff;
+  box-shadow: 0 0 20px #00f7ff, 0 0 40px rgba(0, 247, 255, 0.6), inset 0 0 15px rgba(255,255,255,0.8);
+}
+
+.keyhole {
+  width: 14px; height: 14px; background: rgba(2, 4, 10, 0.8); border-radius: 50%; position: relative;
+}
+.keyhole::after {
+  content: ''; position: absolute; top: 8px; left: 4px;
+  width: 6px; height: 14px; background: rgba(2, 4, 10, 0.8); border-radius: 2px;
+}
+
+@keyframes zoomInUnlock {
+  0% { transform: scale(1) translateZ(0); opacity: 1; }
+  20% { transform: scale(1.1) translateZ(0); opacity: 1; }
+  100% { transform: scale(4) translateZ(0); opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  nav {
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+  }
+  .nav-links { margin-left: 0; width: 100%; justify-content: center; gap: 5px; }
+  .nav-links a { padding: 6px 10px; font-size: 0.8rem; }
+  .nav-arrow { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo" onclick="triggerUnlock(event, this.href)">CyberShield</a>
+  <div class="nav-links">
+    <a href="intro.html" onclick="triggerUnlock(event, this.href)">Intro</a>
+    <span class="nav-arrow">➔</span>
+    <a href="passwords.html" onclick="triggerUnlock(event, this.href)">Passwords</a>
+    <span class="nav-arrow">➔</span>
+    <a href="phishing.html" onclick="triggerUnlock(event, this.href)">Phishing & Malware</a>
+    <span class="nav-arrow">➔</span>
+    <a href="safe-browsing.html" onclick="triggerUnlock(event, this.href)">Safe Browsing</a>
+    <span class="nav-arrow">➔</span>
+    <a href="threats.html" onclick="triggerUnlock(event, this.href)">Threats</a>
+    <span class="nav-arrow">➔</span>
+    <a href="scenarios.html" onclick="triggerUnlock(event, this.href)">Scenarios</a>
+    <span class="nav-arrow">➔</span>
+    <a href="game.html" onclick="triggerUnlock(event, this.href)">🎮 Skill Tree</a>
+  </div>
+</nav>
+
+<section class="section">
+
+<div style="text-align: left; margin-bottom: 20px;">
+<a href="index.html" onclick="triggerUnlock(event, this.href)" class="cta" style="margin-top: 0;">&larr; Go Back</a>
+</div>
+
+<h2>Learn Cybersecurity Basics</h2>
+<p class="instruction-text">Click on the modules below to start your learning journey.</p>
+
+<div class="cards">
+
+<div class="card" onclick="triggerUnlock(event, 'intro.html')">
+<h3>Intro to Cybersecurity</h3>
+<p>Understand the basics of how to protect your digital life.</p>
+</div>
+
+<div class="card" onclick="triggerUnlock(event, 'passwords.html')">
+<h3>Passwords</h3>
+<p>Learn how to create strong passphrases and use password managers.</p>
+</div>
+
+<div class="card" onclick="triggerUnlock(event, 'phishing.html')">
+<h3>Phishing & Malware</h3>
+<p>Identify fake emails and avoid malicious software downloads.</p>
+</div>
+
+<div class="card" onclick="triggerUnlock(event, 'safe-browsing.html')">
+<h3>Safe Browsing</h3>
+<p>Navigate the web securely using HTTPS, VPNs, and ad blockers.</p>
+</div>
+
+<div class="card" onclick="triggerUnlock(event, 'threats.html')">
+<h3>Threat Database</h3>
+<p>Explore real-world cyber attacks like Ransomware and DoS.</p>
+</div>
+
+<div class="card" onclick="triggerUnlock(event, 'scenarios.html')">
+<h3>Real-World Scenarios</h3>
+<p>Test your knowledge against practical cyber attack scenarios.</p>
+</div>
+
+</div>
+
+</section>
+
+<footer>
+  <p>&copy; 2026 by TripleTech. All rights reserved.</p>
+  <p>Contact us: <a href="mailto:tripletechcybersecurity@gmail.com">tripletechcybersecurity@gmail.com</a></p>
+</footer>
+
+<div id="unlock-overlay">
+  <div class="lock-icon">
+    <div class="shackle"></div>
+    <div class="lock-body">
+      <div class="keyhole"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function triggerUnlock(event, action) {
+    if(event) {
+        event.preventDefault();
+        if(event.target.closest && event.target.closest('.locked-link, .locked-card')) return;
+    }
+    
+    let isFirstTime = true;
+    let storageKey = '';
+
+    if (typeof action === 'string') {
+        try {
+            storageKey = 'visited_' + new URL(action, document.baseURI).pathname;
+            if (sessionStorage.getItem(storageKey)) {
+                isFirstTime = false;
+            }
+        } catch (e) {}
+    } else {
+        isFirstTime = false;
+    }
+
+    const overlay = document.getElementById('unlock-overlay');
+    if(isFirstTime && overlay) {
+        if (storageKey) sessionStorage.setItem(storageKey, 'true');
+        overlay.classList.add('active');
+        setTimeout(() => { 
+            if (typeof action === 'function') action();
+            else window.location.href = action; 
+        }, 450);
+    } else {
+        if (typeof action === 'function') action();
+        else window.location.href = action;
+    }
+}
+window.addEventListener('pageshow', () => {
+    const overlay = document.getElementById('unlock-overlay');
+    if(overlay) overlay.classList.remove('active');
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    sessionStorage.setItem('visited_' + window.location.pathname, 'true');
+    document.querySelectorAll('a').forEach(link => {
+        if (!link.hasAttribute('onclick') && link.getAttribute('href') && link.getAttribute('href') !== '#') {
+            link.addEventListener('click', (e) => triggerUnlock(e, link.href));
+        }
+    });
+
+    function updateLocks() {
+        const unlocked = {
+            'index.html': true, 'learn.html': true, 'intro.html': true,
+            'passwords.html': false, 'phishing.html': false, 'malware.html': false,
+            'safe-browsing.html': false, 'threats.html': false, 'scenarios.html': false,
+            'game.html': false, 'tools.html': false, 'training.html': false,
+            'ransomware.html': true, 'dos.html': true, 'mitm.html': true, 'zeroday.html': true
+        };
+        for(let i = 0; i < sessionStorage.length; i++) {
+            let key = sessionStorage.key(i);
+            if(key.startsWith('scrolled_')) {
+                if(key.includes('intro.html')) unlocked['passwords.html'] = true;
+                if(key.includes('passwords.html')) { unlocked['phishing.html'] = true; unlocked['malware.html'] = true; unlocked['tools.html'] = true; }
+                if(key.includes('phishing.html') || key.includes('malware.html')) unlocked['safe-browsing.html'] = true;
+                if(key.includes('safe-browsing.html')) unlocked['threats.html'] = true;
+                if(key.includes('threats.html')) unlocked['scenarios.html'] = true;
+                if(key.includes('scenarios.html')) unlocked['game.html'] = true;
+            }
+        }
+        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+        unlocked[currentPage] = true;
+        if (unlocked['game.html']) unlocked['training.html'] = true;
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href) {
+                const pageName = href.split('?')[0].split('/').pop();
+                if (unlocked[pageName] === false) {
+                    link.classList.add('locked-link');
+                } else {
+                    link.classList.remove('locked-link');
+                }
+            }
+        });
+
+        document.querySelectorAll('.card').forEach(card => {
+            const onclickAttr = card.getAttribute('onclick');
+            if(onclickAttr) {
+                const match = onclickAttr.match(/'([^']+)'/);
+                if(match && match[1]) {
+                    const pageName = match[1].split('?')[0].split('/').pop();
+                    if (unlocked[pageName] === false) card.classList.add('locked-card');
+                    else card.classList.remove('locked-card');
+                }
+            }
+        });
+    }
+    updateLocks();
+});
+
+// Dystopian Nav Effect
+(function() {
+    const nav = document.querySelector('nav');
+    nav.style.overflow = 'hidden';
+    const canvas = document.createElement('canvas');
+    canvas.style.position = 'absolute';
+    canvas.style.top = '0';
+    canvas.style.left = '0';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.opacity = '0.3';
+    canvas.style.pointerEvents = 'none';
+    nav.insertBefore(canvas, nav.firstChild);
+    const ctx = canvas.getContext('2d');
+    let width, height, drops;
+    function resize() {
+        width = canvas.width = nav.offsetWidth;
+        height = canvas.height = nav.offsetHeight;
+        drops = Array(Math.floor(width / 15)).fill(1);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    const chars = '0101010101X&#@%CYBER'.split('');
+    function draw() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#00f7ff';
+        ctx.font = '12px Orbitron';
+        for(let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * 15, drops[i] * 15);
+            if(drops[i] * 15 > height && Math.random() > 0.9) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(draw, 50);
+})();
+</script>
+
+</body>
+</html>
